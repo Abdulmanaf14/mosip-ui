@@ -4,12 +4,12 @@ import { Injectable } from '@angular/core';
   providedIn: 'root',
 })
 export class UserProfileService {
-  private Username = '';
-  private roles = '';
+  private Username = 'mpartner-default-abis';
+  private roles = 'CTK_ADMIN,';
   private zone = '';
-  private displayUserName = '';
-  private userPreferredLanguage = '';
-  private textDirection = '';
+  private displayUserName = 'Default ABIS Partner';
+  private userPreferredLanguage = 'eng';
+  private textDirection = 'ltr';
 
   constructor() {}
 

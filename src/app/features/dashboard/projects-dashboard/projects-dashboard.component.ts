@@ -35,7 +35,7 @@ export interface ProjectData {
   styleUrls: ['./projects-dashboard.component.css'],
 })
 export class ProjectsDashboardComponent implements OnInit {
-  dataSource: MatTableDataSource<ProjectData>;
+  dataSource: MatTableDataSource<ProjectData> = new MatTableDataSource<ProjectData>([]);
   displayedColumns: string[] = [
     'name',
     'projectType',
@@ -79,11 +79,14 @@ export class ProjectsDashboardComponent implements OnInit {
     await this.getProjects();
     this.initBreadCrumb();
     
-    this.dataSource.paginator = this.paginator;
-    if (this.sort) {
-      this.sort.sort(({ id: 'lastRunDt', start: 'desc'}) as MatSortable);
+    
+    if (this.dataSource) {
+      this.dataSource.paginator = this.paginator;
+      if (this.sort) {
+        this.sort.sort(({ id: 'lastRunDt', start: 'desc'}) as MatSortable);
+        this.dataSource.sort = this.sort;
+      }
     }
-    this.dataSource.sort = this.sort;
     this.initConsent();
     this.dataLoaded = true;
     this.sessionIdleTimeout();

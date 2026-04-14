@@ -16,44 +16,12 @@ export class LandingPageComponent implements OnInit {
   constructor(private router: Router, private http: HttpClient, private appConfigService: AppConfigService,) { }
 
   async ngOnInit() {
-    this.showLandingPage = false;
-    console.log(`LandingPageComponent: ngOnInit: this.showLandingPage : ${this.showLandingPage}`);
-    let flag = await this.isUserAuthenticated();
-    if (flag) {
-      this.appConfigService.loadAppConfig();
-      await this.router.navigateByUrl(`toolkit`);
-    }
-    console.log(`LandingPageComponent: ngOnInit: complete`);
-  }
-
-  async isUserAuthenticated() {
-    return new Promise((resolve, reject) => {
-      this.subscriptions.push(
-        this.http.get(`${this.appConfigService.getConfig().SERVICES_BASE_URL
-          }authorize/admin/validateToken`,{ withCredentials: true }).subscribe(
-            (res: any) => {
-              console.log(res);
-              if (res && res.errors && res.errors.length == 0) {
-                console.log(`LandingPageComponent: redirecting to toolkit`);
-                resolve(true);
-              } else {
-                console.log(`LandingPageComponent: redirecting to landing`);
-                this.showLandingPage = true;
-                resolve(false);
-              }
-            },
-            (errors) => {
-              this.showLandingPage = true;
-              console.log(`LandingPageComponent: errors: this.showLandingPage : ${this.showLandingPage}`);
-              resolve(false);
-            }
-          )
-      );
-    });
+    this.appConfigService.loadAppConfig();
+    this.router.navigateByUrl(`toolkit`);
   }
 
   async doLogin() {
-    await this.router.navigate([`toolkit`]);
+    await this.router.navigateByUrl(`toolkit`);
   }
 
   ngOnDestroy(): void {

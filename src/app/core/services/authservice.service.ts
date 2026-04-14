@@ -12,21 +12,9 @@ export class AuthService {
     private appService: AppConfigService
   ) { }
 
+  // AUTH BYPASSED: Always return true so the route guard lets everything through
   isAuthenticated(): Observable<boolean> {
-      return this.http
-      .get(
-        `${
-          this.appService.getConfig().SERVICES_BASE_URL
-        }authorize/admin/validateToken`,
-        { observe: 'response' }
-      )
-      .pipe(
-        map((res) => res.status === 200),
-        catchError((error) => {
-          console.log(error);
-          return of(false);
-        })
-      );
+    return of(true);
   }
 
   isLanguagesSet() {

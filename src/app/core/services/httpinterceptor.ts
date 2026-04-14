@@ -27,18 +27,7 @@ export class AuthInterceptor implements HttpInterceptor {
   decoded: any;
 
   showHomePage = async (isAndroidAppMode: boolean) => {
-    sessionStorage.clear();
-    localStorage.clear();
-    this.cookieService.deleteAll();
-    if (!isAndroidAppMode) {
-      this.redirectService.redirect(window.location.href);
-    } else {
-      await CapacitorCookies.deleteCookie({
-        url: encodeURI(environment.SERVICES_BASE_URL),
-        key: appConstants.AUTHORIZATION
-      });
-      await this.androidKeycloakService.getInstance().login();
-    }
+    console.log('AuthInterceptor: AUTH DISABLED - doing nothing');
   }
 
   addCookieForAndroid = async () => {
@@ -83,15 +72,10 @@ export class AuthInterceptor implements HttpInterceptor {
           setHeaders: { 'X-XSRF-TOKEN': this.cookieService.get('XSRF-TOKEN') },
         });
       } else {
-        //for android 9,10,11 the Capacitor Cookies will set
-        //the cookie header with token and 'withCredentials' work
         this.addCookieForAndroid().catch((error) => {
           console.log(error);
         });
         request = request.clone({ withCredentials: true });
-        //for android 12+, the Capacitor Cookies and 'withCredentials' do not work
-        //hence setting token as a new header 'accessToken'
-        //this should be mapped to cookie header in nginx conf
         let accessToken = localStorage.getItem(appConstants.ACCESS_TOKEN);
         request = request.clone({
           setHeaders: { 'accessToken': accessToken ? accessToken : "" },
@@ -113,27 +97,22 @@ export class AuthInterceptor implements HttpInterceptor {
                 );
                 this.userProfileService.setUsername(event.body.response.userId);
                 this.userProfileService.setRoles(event.body.response.role);
-                //Set all attributes required for selected language
                 let langCode = this.decoded['locale'];
                 if (!langCode) {
                   langCode = 'eng';
                 }
-                // Set user preferred language
                 const fileUrl = `./assets/i18n/${langCode}.json`;
                 fetch(fileUrl, { method: 'HEAD' })
                   .then(response => {
                     if (response.ok) {
-                      // The file exists
                       this.userProfileService.setUserPreferredLanguage(langCode);
                     } else {
-                      // The file does not exist
                       this.userProfileService.setUserPreferredLanguage('eng');
                     }
                   })
                   .catch(error => {
                     console.log(error);
                   });
-                //Set if language is RTL or LTR
                 const rtlLanguages = this.appConfigService.getConfig()['rtlLanguages']
                   ? this.appConfigService.getConfig()['rtlLanguages'].split(',')
                   : [];
@@ -147,29 +126,22 @@ export class AuthInterceptor implements HttpInterceptor {
                   this.userProfileService.setTextDirection('ltr');
                 }
               }
-              if (
-                event.body.errors !== null &&
-                event.body.errors.length > 0 &&
-                (event.body.errors[0]['errorCode'] ===
-                  appConstants.AUTH_ERROR_CODE[0] ||
-                  event.body.errors[0]['errorCode'] ===
-                  appConstants.AUTH_ERROR_CODE[1])
-              ) {
-                this.showHomePage(isAndroidAppMode)
-                  .catch((error) => {
-                    console.log(error);
-                  });
+              if (event.body.errors && event.body.errors.length > 0) {
+                // this.showHomePage(isAndroidAppMode);
               }
             }
           }
         },
         (err) => {
           if (err instanceof HttpErrorResponse) {
-            if (!isLocalUrl) {
-              this.showHomePage(isAndroidAppMode)
-                .catch((error) => {
-                  console.log(error);
-                });
+            if (err.status === 401 || err.status === 403) {
+              if (
+                err.url &&
+                !err.url.includes('i18n') &&
+                !err.url.includes('configs')
+              ) {
+                this.showHomePage(isAndroidAppMode);
+              }
             }
           }
         }

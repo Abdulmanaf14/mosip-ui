@@ -6,5 +6,10 @@
       "pathRewrite": {
         "^/proxyapi": ""
       }
+    },
+    "/v1/toolkit": {
+      "target": "http://localhost:8099",
+      "secure": false,
+      "changeOrigin": false
     }
   }

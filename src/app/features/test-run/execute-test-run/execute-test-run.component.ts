@@ -938,7 +938,7 @@ export class ExecuteTestRunComponent implements OnInit {
         this.abisSentMessage = appConstants.BLANK_STRING;
         this.abisSentDataSource = appConstants.BLANK_STRING;
         //resolve(true);
-        return true;
+        return abisReq;
       }
     } else {
       console.log("run validations on resp");

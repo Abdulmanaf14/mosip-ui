@@ -233,13 +233,13 @@ export default class Utils {
     showErrCode?: boolean,
     customErrorCode?: string
   ) {
-    const titleOnError = resourceBundle.serviceErrors['error'] ? resourceBundle.serviceErrors['error'] : 'Error';
+    const titleOnError = (resourceBundle && resourceBundle.serviceErrors && resourceBundle.serviceErrors['error']) ? resourceBundle.serviceErrors['error'] : 'Error';
     let message = '';
     if (errorsList && errorsList.length > 0) {
       let error = errorsList[0];
       //check if translation is available
-      const serviceErrorMessages = resourceBundle['serviceErrors'];
-      const translatedMsg = Utils.getTranslatedMessage(serviceErrorMessages, error.errorCode);
+      const serviceErrorMessages = resourceBundle ? resourceBundle['serviceErrors'] : null;
+      const translatedMsg = serviceErrorMessages ? Utils.getTranslatedMessage(serviceErrorMessages, error.errorCode) : null;
       if (!showErrCode) {
         if (translatedMsg) {
           message = translatedMsg;
@@ -259,7 +259,7 @@ export default class Utils {
       }
     }
     if (customMsg) {
-      message = customErrorCode ? resourceBundle.serviceErrors[customErrorCode] : customMsg;
+      message = (resourceBundle && resourceBundle.serviceErrors && customErrorCode) ? resourceBundle.serviceErrors[customErrorCode] : customMsg;
     }
     if (message == '') {
       message = 'Unexpected error occured.';
@@ -967,11 +967,12 @@ export default class Utils {
     showErrCode?: boolean,
     customErrorCode?: string
   ) {
-    const titleOnError = resourceBundle.serviceErrors['error'] ? resourceBundle.serviceErrors['error'] : 'Error';
+    const titleOnError = (resourceBundle && resourceBundle.serviceErrors && resourceBundle.serviceErrors['error']) ? resourceBundle.serviceErrors['error'] : 'Error';
     let message = '';
     if (errorsList && errorsList.length > 0) {
       let error = errorsList[0];
-      const translatedMsg = resourceBundle.serviceErrors[error.errorCode];
+      const serviceErrorMessages = resourceBundle ? resourceBundle['serviceErrors'] : null;
+      const translatedMsg = serviceErrorMessages ? serviceErrorMessages[error.errorCode] : null;
       if (!showErrCode) {
         if (translatedMsg) {
           message = translatedMsg;
@@ -991,7 +992,7 @@ export default class Utils {
       }
     }
     if (customMsg) {
-      message = customErrorCode ? resourceBundle.serviceErrors[customErrorCode] : customMsg;
+      message = (resourceBundle && resourceBundle.serviceErrors && customErrorCode) ? resourceBundle.serviceErrors[customErrorCode] : customMsg;
     }
     if (message == '') {
       message = 'Unexpected error occured.';

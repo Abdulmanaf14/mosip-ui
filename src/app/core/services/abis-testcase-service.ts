@@ -45,6 +45,8 @@ export class AbisTestCaseService {
       );
       if (!dataShareResp) {
         const finalResponse = {
+          methodRequest: '',
+          methodResponse: '',
           errors: [
             {
               errorCode: 'Failure',
